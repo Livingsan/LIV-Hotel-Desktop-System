@@ -1,216 +1,234 @@
-# LIV Hotel Management System
+# LIV Hotel
 
-A comprehensive hotel management system developed using Python and SQLite. This application includes role-based access control with separate interfaces for administrators and customers.
+LIV Hotel is a role-based hotel management application built with **Python, Tkinter, and SQLite**. It provides separate desktop workflows for administrators and customers, with a companion **Django web project** for optional browser-based use.
 
-## Features
+## Highlights
 
-### 1. **Login System**
-- Role-based login (Admin/Customer)
-- User registration for new customers
-- Password reset functionality
-- Admin credentials are configured locally through `.env` and are never committed.
-- Create customer accounts locally through the Register screen.
+* Secure local administrator configuration through environment variables
+* Customer registration, login, and verified password reset
+* PBKDF2 password hashing for desktop customer accounts
+* System-generated customer, staff, package, and reservation IDs
+* Package, staff, and reservation management for administrators
+* Package browsing and customer-owned reservation management
+* Automatic reservation pricing from the selected package and number of guests
+* Backend ownership enforcement for customer reservations
+* Reservation status management for administrators
+* Customer preferences and CSV reservation exports
 
-### 2. **Admin Dashboard**
-Administrators have access to:
+## Technology
 
-#### Manage Packages
-- Add new packages with pricing and descriptions
-- Edit existing packages
-- Delete packages
-- Auto-generated 10 sample packages included
+| Area                     | Technology         |
+| ------------------------ | ------------------ |
+| Desktop application      | Python and Tkinter |
+| Local database           | SQLite             |
+| Optional web application | Django             |
+| Password storage         | PBKDF2-HMAC-SHA256 |
 
-#### Manage Staff
-- Add staff members with auto-calculated salaries based on department
-- Edit staff details
-- Delete staff records
-- Search by staff name
-- Departments: Maintenance, Kitchen, Housekeeping, Banquets
-- Salary rates:
-  - Maintenance: Rs. 45,000
-  - Kitchen: Rs. 50,000
-  - Housekeeping: Rs. 30,000
-  - Banquets: Rs. 60,000
+## Requirements
 
-### 3. **Customer Dashboard**
-Customers have access to:
+* **Python 3.12+** is recommended for the included Django 6 dependency.
+* **Tkinter** must be available to run the desktop interface. It is included with most Windows and macOS Python installations.
+* **pip** for installing Python dependencies.
 
-#### View Packages
-- Browse all available packages
-- Search packages by name
-- View package details including description and complementary services
+On Debian/Ubuntu Linux, install Tkinter if necessary:
 
-#### Manage Reservations
-- Create new reservations
-- Edit existing reservations
-- Cancel reservations
-- Download reservation details as CSV
-- Dynamic cost calculation based on number of pax:
-  - ≤ 15 pax: Rs. 3,000 per person
-  - ≤ 25 pax: Rs. 2,500 per person
-  - ≤ 50 pax: Rs. 1,500 per person
-  - > 50 pax: Rs. 1,000 per person
-
-#### Settings & Preferences
-- Language settings
-- Theme customization
-- Notification preferences
-
-## Database Structure
-
-### Tables Created
-
-**Login** - Customer credentials
-- id, username, password, email, created_date
-
-**Packages** - Available packages
-- id, name, cost_per_person, description, complementary
-
-**Reservations** - Customer reservations
-- id, full_name, email, mobile, reservation_date, no_of_pax, total_cost, status, created_date
-
-**Staff** - Staff member information
-- id, name, photo, gender, department, address, contact_number, email, salary, grama_certificate, police_report, created_date
-
-**UserSettings** - User preferences
-- id, username, language, theme, notifications
-
-## Installation
-
-### Prerequisites
-- Python 3.7 or higher
-- pip (Python package installer)
-
-### Setup Steps
-
-1. **Navigate to project directory:**
 ```bash
-cd "c:\Users\USER\Desktop\XYZ hotel"
+sudo apt install python3-tk
 ```
 
-2. **Install required packages:**
+## Quick Start: Desktop Application
+
+### 1. Create a local environment file
+
+Copy the safe template and create a local `.env` file in the project root.
+
+**Windows:**
+
+```powershell
+copy .env.example .env
+```
+
+**macOS/Linux:**
+
+```bash
+cp .env.example .env
+```
+
+Set your own strong administrator credentials in `.env`:
+
+```env
+LIV_HOTEL_ADMIN_USERNAME=your_admin_username
+LIV_HOTEL_ADMIN_PASSWORD=use_a_strong_unique_password
+```
+
+> **Never commit `.env` to the repository.**
+
+### 2. Start the application
+
+```bash
+python main.py
+```
+
+The local SQLite database is initialized automatically on first startup.
+
+You can also use:
+
+* **Windows:** `run.bat`
+* **macOS/Linux:** `bash run.sh`
+
+### 3. Sign in
+
+* Select **Admin** and use the values configured in your `.env` file.
+* Select **Customer** to sign in with an account created through **Register**.
+
+There are no published default credentials.
+
+## Main Workflows
+
+### Administrator
+
+Administrators can:
+
+* Manage packages
+* Manage staff and automatically calculated department salaries
+* View, create, update, delete, and cancel reservations
+* Update reservation status
+
+Package and staff IDs are generated by the system. Select an item from its list before updating or deleting it.
+
+### Customer
+
+Customers can:
+
+* Register and sign in to their own account
+* View and search available packages
+* Create, update, cancel, and export their own reservations
+* Save language, theme, and notification preferences
+
+Customers can access only reservations linked to their authenticated account. This is enforced by backend database queries, not only by the interface.
+
+### Reservation Pricing
+
+When creating or updating a reservation:
+
+1. Select a package.
+2. Enter the number of people.
+3. The application displays the package cost per person and total amount automatically.
+
+The total is calculated as:
+
+```text
+Total Amount = Package Cost per Person × Number of People
+```
+
+The selected package and its booking-time price are saved with the reservation.
+
+## Password Reset
+
+The desktop password reset flow requires both the customer username and the email address registered to that account.
+
+A username alone cannot reset another account's password.
+
+## Optional Django Web Application
+
+The `web/` directory contains an optional Django implementation.
+
+Install dependencies:
+
 ```bash
 pip install -r requirements.txt
 ```
 
-3. **Run the application:**
+Apply migrations:
+
 ```bash
-python main.py
+python web/manage.py migrate
 ```
 
-## Usage
+Start the development server:
 
-### Starting the Application
 ```bash
-python main.py
+python web/manage.py runserver
 ```
 
-The login window will appear. Select your account type (Admin or Customer) and enter credentials.
+For Django administration, configure the administrator account according to the project's Django authentication configuration.
 
-### Admin Workflow
-1. Login with admin credentials
-2. Click "Manage Packages" or "Manage Staff"
-3. Add/Edit/Delete records as needed
-4. Click Logout to return to login screen
+For any deployed Django environment, configure a secure `DJANGO_SECRET_KEY` through environment variables.
 
-### Customer Workflow
-1. Register a new account or login with existing credentials
-2. Browse packages and manage reservations
-3. Download reservation confirmation as CSV
-4. Customize settings and preferences
-5. Click Logout to return to login screen
+### Django Reservation Security
 
-## Files Structure
+The Django implementation enforces the same reservation ownership principles:
 
+* Customers can view, edit, and cancel only their own reservations.
+* Authorized staff users can manage reservations.
+* Reservation cancellation is POST-only.
+* Django CSRF validation protects the cancellation request.
+
+## Project Structure
+
+```text
+.
+├── main.py                    # Desktop login and customer registration
+├── admin_menu.py              # Administrator dashboard
+├── customer_menu.py           # Customer dashboard
+├── manage_packages.py         # Package management
+├── manage_staff.py            # Staff management
+├── manage_reservations.py     # Desktop reservation management
+├── view_packages.py           # Customer package browser
+├── settings.py                # Customer preferences
+├── db_init.py                 # SQLite schema initialization/migration
+├── db_operations.py           # Database and authentication operations
+├── app_config.py              # Local environment configuration loader
+├── .env.example               # Safe configuration template
+├── requirements.txt           # Python dependencies
+└── web/                       # Optional Django application
 ```
-XYZ hotel/
-├── main.py                    # Main application entry point (Login Form)
-├── admin_menu.py             # Admin main menu
-├── customer_menu.py          # Customer main menu
-├── db_init.py                # Database initialization script
-├── db_operations.py          # Database operations module
-├── manage_reservations.py    # Reservation management form
-├── manage_packages.py        # Package management form (Admin)
-├── manage_staff.py           # Staff management form (Admin)
-├── view_packages.py          # Package viewing form (Customer)
-├── settings.py               # Settings and preferences form
-├── requirements.txt          # Python dependencies
-├── README.md                 # This file
-└── HotelDB.db               # SQLite database (auto-created)
+
+## Security and Privacy
+
+* `.env`, SQLite databases, caches, logs, backups, exports, uploads, and media files are excluded by `.gitignore`.
+* `HotelDB.db` is local application data and must not be committed.
+* Customer passwords are stored using PBKDF2 hashes.
+* Administrator credentials are not stored in source code.
+* Real customer, staff, reservation, or export data should never be added to the public repository.
+
+Before publishing changes, review the staging list:
+
+```bash
+git add --dry-run .
 ```
 
-## Local Configuration
+## Verification
 
-Copy `.env.example` to `.env`, set strong administrator credentials, and do not commit `.env` or `HotelDB.db`.
+Run the Django system checks:
 
-## Features in Detail
+```bash
+python web/manage.py check
+```
 
-### Reservation Cost Calculation
-The system automatically calculates reservation costs based on the number of pax:
-- The rates mentioned above are applied
-- Total cost is calculated automatically when number of pax is entered
-- Cost information is displayed in the form before submission
+Verify that no migrations are pending:
 
-### Download Reservation
-- Customers can download their reservation as a CSV file
-- The file contains all reservation details including ID, guest name, contact info, and cost
+```bash
+python web/manage.py makemigrations --check --dry-run
+```
 
-### Staff Salary Auto-generation
-- When selecting a department, the salary is automatically populated
-- Salary cannot be manually changed; it's based on department
+Run the reservation authorization tests:
 
-### Settings Persistence
-- User preferences (language, theme) are saved to the database
-- Settings are restored when the user logs in again
+```bash
+python web/manage.py test hotel.tests.test_reservation_authorization -v 2
+```
 
 ## Troubleshooting
 
-### Database Not Found
-If you get a database error, the system will automatically create the database on first run.
-
-### Port Already in Use
-The application doesn't use network ports, so this shouldn't be an issue.
-
-### Import Errors
-Make sure all dependencies are installed:
-```bash
-pip install -r requirements.txt
-```
-
-### GUI Not Displaying
-Ensure Tkinter is available. On Linux, install with:
-```bash
-sudo apt-get install python3-tk
-```
-
-## Future Enhancements
-
-Potential features for future versions:
-- Preview/download tools for saved staff verification attachments
-- Email notifications for reservations
-- Advanced reporting and analytics
-- Room management module
-- Billing and payment processing
-- Multi-language support implementation
-- Mobile application
-
-## Technical Stack
-
-- **Language**: Python 3.7+
-- **GUI Framework**: Tkinter (built-in)
-- **Database**: SQLite 3
-- **Data Format**: CSV (for reservation downloads)
+| Issue                      | Resolution                                                                                                                       |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Admin login is unavailable | Confirm that `.env` exists in the project root and contains both administrator variables. Restart the application after changes. |
+| Tkinter is unavailable     | Install the platform-specific Tkinter package, then restart Python.                                                              |
+| Database errors            | Ensure the project directory is writable. The local database is created automatically when the desktop application starts.       |
+| Django migration error     | Run `python web/manage.py migrate` from the project root.                                                                        |
 
 ## License
 
-This project is developed for LIV Hotel Management System.
+This repository is published for **portfolio and educational purposes**.
 
-## Support
-
-For issues or questions, please contact the development team.
-
----
-
-**Version**: 1.0.0  
-**Last Updated**: 2026-06-08  
-**Developer**: Software Development Team
+No license is currently granted for redistribution, modification, or commercial use.
