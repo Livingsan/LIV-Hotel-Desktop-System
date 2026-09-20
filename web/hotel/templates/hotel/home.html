@@ -1,0 +1,15 @@
+{% extends 'hotel/base.html' %}
+{% block content %}
+<div class="text-center">
+    <h1 class="display-5">Welcome to LIV Hotel</h1>
+    <p class="lead">A modern hotel management system for guests and administrators.</p>
+    <div class="mt-4">
+        {% if request.user.is_authenticated %}
+            <a class="btn btn-primary btn-lg" href="{% url 'hotel:package_list' %}">Explore Packages</a>
+        {% else %}
+            <a class="btn btn-primary btn-lg me-2" href="{% url 'hotel:login' %}">Login</a>
+            <a class="btn btn-outline-primary btn-lg" href="{% url 'hotel:register' %}">Register</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

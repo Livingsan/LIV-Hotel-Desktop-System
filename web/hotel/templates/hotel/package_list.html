@@ -1,0 +1,35 @@
+{% extends 'hotel/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>Packages</h2>
+        <p class="text-muted">Browse all available hotel packages.</p>
+    </div>
+    <a class="btn btn-success" href="{% url 'hotel:reservation_create' %}">Book Reservation</a>
+</div>
+<form method="get" class="mb-3">
+    <div class="input-group">
+        <input name="q" value="{{ query }}" class="form-control" placeholder="Search packages..." />
+        <button class="btn btn-outline-secondary">Search</button>
+    </div>
+</form>
+<div class="row">
+    {% for package in packages %}
+    <div class="col-md-6 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ package.name }}</h5>
+                <p class="card-text">{{ package.description }}</p>
+                <p class="mb-1"><strong>Cost per person:</strong> Rs. {{ package.cost_per_person }}</p>
+                <p class="text-muted"><strong>Complementary:</strong> {{ package.complementary }}</p>
+                {% if package.id %}
+                <a class="btn btn-primary" href="{% url 'hotel:package_detail' package.id %}">View Details</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12"><p>No packages found.</p></div>
+    {% endfor %}
+</div>
+{% endblock %}

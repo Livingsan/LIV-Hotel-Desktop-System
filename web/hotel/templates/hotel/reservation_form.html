@@ -1,0 +1,18 @@
+{% extends 'hotel/base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="card-title mb-4">{% if is_edit %}Edit{% else %}Create{% endif %} Reservation</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button class="btn btn-primary">{% if is_edit %}Update{% else %}Create{% endif %}</button>
+                    <a class="btn btn-secondary" href="{% url 'hotel:reservation_list' %}">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

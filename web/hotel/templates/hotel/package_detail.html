@@ -1,0 +1,12 @@
+{% extends 'hotel/base.html' %}
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <h2>{{ package.name }}</h2>
+        <p>{{ package.description }}</p>
+        <p><strong>Cost per person:</strong> Rs. {{ package.cost_per_person }}</p>
+        <p><strong>Complementary:</strong> {{ package.complementary }}</p>
+        <a class="btn btn-secondary" href="{% url 'hotel:package_list' %}">Back to Packages</a>
+    </div>
+</div>
+{% endblock %}
