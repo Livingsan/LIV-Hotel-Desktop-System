@@ -10,7 +10,9 @@ An optional Django web application is also included for browser-based access.
 
 ## Preview
 
-![LIV Hotel Dashboard](docs/images/dashboard.png)
+<p align="center">
+  <img src="docs/images/dashboard.png" alt="LIV Hotel Dashboard" width="600">
+</p>
 
 ---
 
@@ -47,16 +49,24 @@ An optional Django web application is also included for browser-based access.
 ## Screenshots
 
 ### Dashboard
-![LIV Hotel Dashboard](docs/images/dashboard.png)
+<p align="center">
+  <img src="docs/images/dashboard.png" alt="LIV Hotel Dashboard" width="550">
+</p>
 
 ### Reservation Management & Automated Billing
-![Reservation Management & Automated Billing](docs/images/reservation-management.png)
+<p align="center">
+  <img src="docs/images/reservation-management.png" alt="Reservation Management &amp; Automated Billing" width="750">
+</p>
 
 ### Hotel Package Catalog & Tier Administration
-![Hotel Package Catalog & Tier Administration](docs/images/package-catalog.png)
+<p align="center">
+  <img src="docs/images/package-catalog.png" alt="Hotel Package Catalog &amp; Tier Administration" width="750">
+</p>
 
 ### Staff Directory & Human Resource
-![Staff Directory & Human Resource](docs/images/staff-management.png)
+<p align="center">
+  <img src="docs/images/staff-management.png" alt="Staff Directory &amp; Human Resource" width="750">
+</p>
 
 ---
 
