@@ -1,44 +1,62 @@
 # LIV Hotel: Desktop Hotel Management System
 
-LIV Hotel is a role-based hotel management application developed using Python, Tkinter, and SQLite. It provides dedicated desktop workflows for administrators and customers, supporting hotel package management, staff administration, reservation handling, and automated billing. An optional Django web application is also included for browser-based access.
+LIV Hotel is a role-based hotel management application developed using Python, Tkinter, and SQLite. It provides dedicated workflows for administrators and customers, supporting hotel package management, staff administration, reservation handling, and automated billing.
 
-> **Note:** The primary application is a Python desktop application. An optional Django implementation is included in the `web/` directory.
+An optional Django web application is also included for browser-based access.
+
+> **Note:** The primary application is a Python desktop application. The optional Django implementation is available in the `web/` directory.
+
+---
+
+## Preview
+
+![LIV Hotel Dashboard](docs/images/dashboard.png)
 
 ---
 
 ## Features
 
 ### 🏨 Hotel & Package Management
-
 - **Package Management:** Create, update, view, and delete hotel packages.
 - **Package Catalog:** Browse and search available hotel packages.
 - **Package Pricing:** Automatically calculate reservation costs based on package prices and guest counts.
 - **Tier Administration:** Manage hotel package offerings and pricing.
 
 ### 📅 Reservation Management & Automated Billing
-
 - **Reservation Management:** Create, view, update, and cancel reservations.
-- **Automated Billing:** Calculate total reservation costs based on the selected package and number of guests.
+- **Automated Billing:** Calculate reservation costs based on the selected package and number of guests.
 - **Reservation Tracking:** Manage reservation statuses through the administrator interface.
 - **Customer Reservations:** Allow customers to manage their own bookings.
 - **CSV Export:** Export reservation information for record-keeping.
 
 ### 👥 Staff & Customer Management
-
 - **Staff Administration:** Manage staff records and automatically calculated department salaries.
 - **Customer Registration:** Allow customers to create accounts and securely sign in.
 - **Profile Preferences:** Save language, theme, and notification preferences.
-- **Password Reset:** Require administrator credentials and matching customer account details before resetting a password.
+- **Password Reset:** Require administrator authorization and matching customer account details before resetting a password.
 
 ### 🔐 Authentication & Security
-
 - **Role-Based Access:** Separate administrator and customer workflows.
-- **Password Protection:** PBKDF2-HMAC-SHA256 password hashing and an 8-character minimum for new or reset desktop customer passwords.
+- **Password Protection:** PBKDF2-HMAC-SHA256 password hashing for desktop customer accounts, with an 8-character minimum for new or reset passwords.
 - **Secure Administrator Configuration:** Load administrator credentials through environment variables.
-- **Reservation Ownership:** Enforce customer reservation access through backend database queries.
+- **Reservation Ownership:** Scope desktop customer queries to the signed-in username and enforce ownership server-side in the Django app.
 - **System-Generated IDs:** Automatically generate customer, staff, package, and reservation identifiers.
 
 ---
+
+## Screenshots
+
+### Dashboard
+![LIV Hotel Dashboard](docs/images/dashboard.png)
+
+### Reservation Management & Automated Billing
+![Reservation Management & Automated Billing](docs/images/reservation-management.png)
+
+### Hotel Package Catalog & Tier Administration
+![Hotel Package Catalog & Tier Administration](docs/images/package-catalog.png)
+
+### Staff Directory & Human Resource
+![Staff Directory & Human Resource](docs/images/staff-management.png)
 
 ---
 
@@ -49,6 +67,7 @@ LIV Hotel is a role-based hotel management application developed using Python, T
 | **Desktop Application** | Python, Tkinter |
 | **Database** | SQLite |
 | **Optional Web Application** | Django |
+| **Optional Web Dependencies** | Django 6.0.10, Pillow |
 | **Password Security** | PBKDF2-HMAC-SHA256 |
 | **Configuration Management** | Environment Variables |
 | **Data Export** | CSV |
@@ -59,10 +78,11 @@ LIV Hotel is a role-based hotel management application developed using Python, T
 
 ### Prerequisites
 
-For the desktop application, install:
+For the desktop application:
 
 - Python 3.7 or later
-- Tkinter (required for the desktop interface)
+- Tkinter
+- pip
 
 **Linux users:** Install Tkinter if it is not already available:
 
@@ -70,7 +90,7 @@ For the desktop application, install:
 sudo apt install python3-tk
 ```
 
-The optional Django 6 web application requires Python 3.12 or later and the dependencies in `requirements.txt`.
+**Optional Django application:** Python 3.12 or later is required for the included Django 6 dependencies.
 
 ---
 
@@ -120,7 +140,7 @@ Alternatively, use the provided startup scripts:
 
 - **Administrator:** Select Admin and use the credentials configured in `.env`.
 - **Customer:** Select Customer and sign in using an account created through registration.
-- **Password reset:** An administrator must perform the reset and verify the customer account details. Email address knowledge alone does not authorize a reset.
+- **Password Reset:** An administrator must perform the reset and verify the customer account details. Email address knowledge alone does not authorize a reset.
 
 ---
 
@@ -146,7 +166,7 @@ Customers can:
 - Export their reservation records.
 - Manage language, theme, and notification preferences.
 
-Customer reservation access is enforced through backend database queries to prevent access to other customers' bookings.
+The normal desktop customer workflow scopes reservation queries to the signed-in username. The local desktop application is intended for trusted local use; GUI roles are not a security boundary against someone with access to the same OS account and database. The optional Django app enforces reservation ownership on the server.
 
 ### Reservation Pricing & Automated Billing
 
@@ -174,35 +194,47 @@ The `web/` directory contains an optional Django implementation for browser-base
 
 ### Installation & Setup
 
-Use Python 3.12 or later for the optional web application. Install its dependencies:
+Use Python 3.12 or later and install the optional web dependencies:
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-Apply database migrations:
+For local development, set `DJANGO_DEBUG=True` in the shell before running Django management commands.
 
-```bash
+**Windows PowerShell:**
+
+```powershell
+$env:DJANGO_DEBUG = "True"
 python web/manage.py migrate
 ```
 
-The settings load the root `.env` file when present. For local development, enable Django debug mode for the current shell, then start the server:
-
-**Windows PowerShell:**
-```powershell
-$env:DJANGO_DEBUG = "True"
-python web/manage.py runserver
-```
-
 **macOS / Linux:**
+
 ```bash
 export DJANGO_DEBUG=True
+python web/manage.py migrate
+```
+
+Start the development server from the project root:
+
+```bash
 python web/manage.py runserver
 ```
 
-The Django settings load the root `.env` file when present. For production, set a persistent `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=False`, and `DJANGO_ALLOWED_HOSTS` to the deployment hostnames. HTTPS redirects, secure session/CSRF cookies, and HSTS are enabled by default when debug mode is off; serve the app only behind correctly configured HTTPS.
+For production, configure:
 
-For Django administration, create an administrator using Django's `createsuperuser` command.
+- `DJANGO_SECRET_KEY` with a secure, persistent secret.
+- `DJANGO_DEBUG=False`.
+- `DJANGO_ALLOWED_HOSTS` with the deployment hostnames.
+
+HTTPS redirects, secure session/CSRF cookies, and HSTS are enabled by default when debug mode is disabled. Serve the application only behind correctly configured HTTPS.
+
+For Django administration, create an administrator using:
+
+```bash
+python web/manage.py createsuperuser
+```
 
 ### Django Reservation Security
 
@@ -220,25 +252,35 @@ The Django implementation includes:
 ```text
 LIV-Hotel/
 │
-├── main.py                         # Desktop login and registration
-├── admin_menu.py                   # Administrator dashboard
-├── customer_menu.py                # Customer dashboard
-├── manage_packages.py              # Hotel package management
-├── manage_staff.py                 # Staff management
-├── manage_reservations.py          # Reservation management
-├── view_packages.py                # Customer package browser
-├── settings.py                     # Customer preferences
+├── main.py
+├── admin_menu.py
+├── customer_menu.py
+├── manage_packages.py
+├── manage_staff.py
+├── manage_reservations.py
+├── view_packages.py
+├── settings.py
 │
-├── db_init.py                      # SQLite initialization and migrations
-├── db_operations.py                # Database and authentication operations
-├── app_config.py                   # Environment configuration loader
+├── db_init.py
+├── db_operations.py
+├── app_config.py
 │
-├── web/                            # Optional Django application
+├── web/
+│   ├── config/
+│   └── hotel/
+│       ├── templates/
+│       ├── tests/
+│       └── migrations/
 │
-├── .env.example                    # Safe configuration template
-├── requirements.txt                # Python dependencies
-├── run.bat                         # Windows startup script
-├── run.sh                          # macOS/Linux startup script
+├── docs/
+│   └── images/                     # Sanitized screenshots included in this README
+│
+├── screenshots/                    # Original local captures; ignored by Git
+│
+├── .env.example
+├── requirements.txt
+├── run.bat
+├── run.sh
 └── README.md
 ```
 
@@ -246,12 +288,14 @@ LIV-Hotel/
 
 ## Security & Privacy
 
-- Local environment files, SQLite databases, caches, logs, backups, exports, uploads, media files, and screenshots are excluded through `.gitignore`.
-- The database is stored in the user's application-data directory with restrictive permissions where supported. Existing project-local `HotelDB.db` files are copied on first launch and left intact as a backup.
+- Local environment files, SQLite databases, caches, logs, backups, exports, uploads, and media files are excluded through `.gitignore`.
+- The database is stored in the current user's application-data directory. POSIX systems receive restrictive directory and file modes; on Windows, access relies on the user profile's Windows ACLs. Existing project-local `HotelDB.db` files are copied on first launch and left intact as a backup.
 - Customer passwords are stored using PBKDF2 password hashing.
 - Administrator credentials are configured through environment variables rather than hardcoded in source code.
-- Customer reservation ownership is enforced through backend database operations.
+- Normal desktop customer reservation queries are scoped to the signed-in username; Django customer ownership is enforced server-side.
 - Real customer, staff, reservation, and export data should never be included in the public repository.
+- The screenshots shown above are sanitized copies in `docs/images/`; original captures under `screenshots/` are excluded from Git.
+- The desktop application is intended for trusted local use. GUI roles do not protect data from someone with access to the same OS account and local database.
 
 Before publishing changes, review the Git staging list:
 
@@ -263,22 +307,32 @@ git add --dry-run .
 
 ## Verification
 
-Run the Django system checks:
+Run the Django checks and tests from the project root. For local checks, enable Django debug mode in the current shell:
 
-```bash
+**Windows PowerShell:**
+
+```powershell
+$env:DJANGO_DEBUG = "True"
 python web/manage.py check
-```
-
-Check for pending migrations:
-
-```bash
 python web/manage.py makemigrations --check --dry-run
+python web/manage.py test hotel -v 2
 ```
 
-Run the reservation authorization tests:
+**macOS / Linux:**
 
 ```bash
-python web/manage.py test hotel.tests.test_reservation_authorization -v 2
+export DJANGO_DEBUG=True
+python web/manage.py check
+python web/manage.py makemigrations --check --dry-run
+python web/manage.py test hotel -v 2
+```
+
+The Django tests live in the optional `web/hotel` app, so specify the `hotel` label; bare root-level Django test discovery does not find them.
+
+Run the desktop security regression tests:
+
+```bash
+python -m unittest discover -s tests -v
 ```
 
 ---
@@ -287,9 +341,9 @@ python web/manage.py test hotel.tests.test_reservation_authorization -v 2
 
 | Issue | Resolution |
 |---|---|
-| Admin login is unavailable | Confirm that `.env` exists in the project root and contains both administrator variables. Restart the application after changes. |
-| Tkinter is unavailable | Install the platform-specific Tkinter package and restart Python. |
-| Database errors | Ensure the user application-data directory is writable. The SQLite database is initialized automatically. |
+| Admin login fails | Verify both administrator variables in the root `.env` file and restart the application. |
+| Tkinter is unavailable | Install the Tkinter package for your operating system. |
+| SQLite database errors | Ensure the application-data directory is writable. |
 | Django migration errors | Run `python web/manage.py migrate` from the project root. |
 
 ---

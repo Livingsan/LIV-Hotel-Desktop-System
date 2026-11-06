@@ -37,7 +37,8 @@ staff_docs/
 media/
 web/media/
 
-# Screenshots may contain personal or production data
+# Original screenshots may contain personal or production data.
+# Only sanitized, explicitly selected images under docs/images/ are public.
 screenshots/
 
 # Test, build, and editor artifacts
