@@ -16,6 +16,7 @@ bash run.sh
 cd "path/to/XYZ hotel"
 python main.py
 ```
+The desktop application supports Python 3.7 or later and uses the standard-library Tkinter and SQLite modules. The optional Django web application requires Python 3.12 or later and the dependency in `requirements.txt`.
 
 ## Login & Access
 
@@ -172,9 +173,10 @@ Create a customer account by clicking "Register" on the login screen.
 - Total cost auto-calculates based on the rates table
 
 ### Database
-- Located as `HotelDB.db` in the project folder
+- Stored in the current user's application-data directory
 - Automatically created on first run
 - Contains all packages, reservations, staff, and settings
+- Existing project-folder `HotelDB.db` files are copied on first launch and left intact as a backup
 
 ## Common Issues & Solutions
 
@@ -192,9 +194,11 @@ Create a customer account by clicking "Register" on the login screen.
 
 ### Issue: Application won't start
 **Solution**: 
-1. Ensure Python 3.7+ is installed
-2. Install dependencies: `pip install -r requirements.txt`
+1. Ensure Python 3.7+ is installed for the desktop app
+2. Install Tkinter if it is not included with your Python installation
 3. Check if all files are in the same folder
+
+The optional Django web app requires Python 3.12+; install its dependency with `pip install -r requirements.txt`.
 
 ## Default Sample Data
 
@@ -245,12 +249,12 @@ Salary is automatically assigned based on department:
    - Staff: S001, S002, etc.
 
 2. **Regular Backups**
-   - Keep backups of HotelDB.db file
+   - Back up the database from the current user's application-data directory
    - Backup before major updates
 
 3. **Password Security**
-   - Change admin password after first login
-   - Use strong passwords for new customer accounts
+   - Store administrator credentials only in the local `.env` file
+   - Use unique, strong administrator and customer passwords
 
 4. **Data Entry**
    - Double-check reservation dates

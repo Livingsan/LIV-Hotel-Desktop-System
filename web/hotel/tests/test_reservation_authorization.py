@@ -57,3 +57,43 @@ class ReservationAuthorizationTests(TestCase):
         self.assertEqual(response.status_code, 405)
         self.owned_reservation.refresh_from_db()
         self.assertEqual(self.owned_reservation.status, 'Pending')
+
+    def test_create_ignores_client_supplied_reservation_id(self):
+        self.client.force_login(self.customer)
+        response = self.client.post(reverse('hotel:reservation_create'), {
+            'id': self.other_reservation.id,
+            'full_name': 'New Guest',
+            'email': 'new@example.test',
+            'mobile': '123456789',
+            'reservation_date': date.today().isoformat(),
+            'no_of_pax': 2,
+        })
+        self.assertEqual(response.status_code, 302)
+        created = Reservation.objects.get(full_name='New Guest')
+        self.assertNotEqual(created.id, self.other_reservation.id)
+        self.assertEqual(created.owner, self.customer)
+        self.other_reservation.refresh_from_db()
+        self.assertEqual(self.other_reservation.owner, self.other_customer)
+        self.assertEqual(self.other_reservation.full_name, 'Other Guest')
+
+    def test_edit_ignores_client_supplied_reservation_id(self):
+        self.client.force_login(self.customer)
+        response = self.client.post(
+            reverse('hotel:reservation_edit', args=[self.owned_reservation.id]),
+            {
+                'id': self.other_reservation.id,
+                'full_name': 'Updated Guest',
+                'email': 'updated@example.test',
+                'mobile': '987654321',
+                'reservation_date': date.today().isoformat(),
+                'no_of_pax': 3,
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        self.owned_reservation.refresh_from_db()
+        self.assertEqual(self.owned_reservation.id, 'R9001')
+        self.assertEqual(self.owned_reservation.owner, self.customer)
+        self.assertEqual(self.owned_reservation.full_name, 'Updated Guest')
+        self.other_reservation.refresh_from_db()
+        self.assertEqual(self.other_reservation.owner, self.other_customer)
+        self.assertEqual(self.other_reservation.full_name, 'Other Guest')

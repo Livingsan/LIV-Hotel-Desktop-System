@@ -2,6 +2,8 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+import secrets
+import string
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
@@ -88,6 +90,14 @@ def _legacy_reservations():
     return [dict(row) for row in rows]
 
 
+def _new_reservation_id():
+    alphabet = string.ascii_uppercase + string.digits
+    while True:
+        reservation_id = 'R' + ''.join(secrets.choice(alphabet) for _ in range(9))
+        if not Reservation.objects.filter(pk=reservation_id).exists():
+            return reservation_id
+
+
 @login_required
 def package_list(request):
     packages = list(Package.objects.all())
@@ -128,6 +138,7 @@ def reservation_create(request):
         form = ReservationForm(request.POST)
         if form.is_valid():
             reservation = form.save(commit=False)
+            reservation.id = _new_reservation_id()
             reservation.owner = request.user
             reservation.save()
             messages.success(request, 'Reservation created successfully.')

@@ -89,7 +89,17 @@ class LoginWindow(tk.Tk):
         RegisterWindow(self)
 
     def reset_password(self):
-        username = simpledialog.askstring("Reset Password", "Enter your customer username:", parent=self)
+        admin_username = simpledialog.askstring(
+            "Administrator verification", "Enter the administrator username:", parent=self
+        )
+        if admin_username is None:
+            return
+        admin_password = simpledialog.askstring(
+            "Administrator verification", "Enter the administrator password:", show="*", parent=self
+        )
+        if admin_password is None:
+            return
+        username = simpledialog.askstring("Reset Password", "Enter the customer username:", parent=self)
         if username is None:
             return
         email = simpledialog.askstring(
@@ -100,12 +110,17 @@ class LoginWindow(tk.Tk):
         new_password = simpledialog.askstring("Reset Password", "Enter a new password:", show="*", parent=self)
         if new_password is None:
             return
-        if not username.strip() or not email.strip() or len(new_password) < 4:
+        if (
+            not admin_username.strip() or not admin_password or not username.strip() or not email.strip()
+            or len(new_password) < DatabaseOperations.MIN_CUSTOMER_PASSWORD_LENGTH
+        ):
             messagebox.showerror(
-                "Invalid details", "Enter your username, registered email address, and a password of at least 4 characters."
+                "Invalid details", "Provide administrator credentials, matching customer account details, and a password of at least 8 characters."
             )
             return
-        success, message = DatabaseOperations.reset_password(username.strip(), email.strip(), new_password)
+        success, message = DatabaseOperations.reset_password(
+            admin_username.strip(), admin_password, username.strip(), email.strip(), new_password
+        )
         (messagebox.showinfo if success else messagebox.showerror)("Password reset" if success else "Reset failed", message)
 
     def exit_app(self):
@@ -156,8 +171,11 @@ class RegisterWindow(tk.Toplevel):
         if not all((username, email, password, confirmation)):
             messagebox.showerror("Missing details", "Fill in every field.", parent=self)
             return
-        if "@" not in email or password != confirmation or len(password) < 4:
-            messagebox.showerror("Invalid details", "Use a valid email, matching passwords, and at least 4 password characters.", parent=self)
+        if (
+            "@" not in email or password != confirmation
+            or len(password) < DatabaseOperations.MIN_CUSTOMER_PASSWORD_LENGTH
+        ):
+            messagebox.showerror("Invalid details", "Use a valid email, matching passwords, and at least 8 password characters.", parent=self)
             return
         success, message = DatabaseOperations.register_customer(username, email, password)
         if success:

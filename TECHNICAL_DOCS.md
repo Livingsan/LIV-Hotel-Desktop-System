@@ -32,7 +32,7 @@
 **Key Functions:**
 - `login()`: Handle user authentication (admin/customer)
 - `open_register()`: Open registration window
-- `reset_password()`: Handle password reset functionality
+- `reset_password()`: Require administrator authentication and customer-account matching before reset
 - `exit_app()`: Graceful application exit
 
 **Database Calls:**
@@ -118,7 +118,7 @@ CREATE TABLE UserSettings (
 admin_login(username, password) → bool
 customer_login(username, password) → bool
 register_customer(username, email, password) → (bool, str)
-reset_password(username, new_password) → (bool, str)
+reset_password(admin_username, admin_password, username, email, new_password) → (bool, str)
 ```
 
 #### Reservation Operations
@@ -433,25 +433,19 @@ Refresh Treeview
 ## Security Considerations
 
 ### Current Implementation
-- Admin credentials hardcoded (for development)
-- Passwords stored as plain text in database
-- No encryption implemented
+- Administrator credentials are loaded from local environment configuration; no default credentials are included.
+- Customer passwords are stored as salted PBKDF2-HMAC-SHA256 hashes.
+- Customer password reset requires administrator authentication and matching customer account details.
+- The SQLite database is stored in the user's application-data directory; OS account permissions protect the local data file.
+- The optional Django application uses Django's password validators and production HTTPS/session-cookie defaults when debug mode is disabled.
 
-### Recommendations for Production
-1. **Password Hashing**: Use bcrypt or argon2
-   ```python
-   import bcrypt
-   hashed = bcrypt.hashpw(password.encode(), bcrypt.gensalt())
-   ```
+### Deployment Limitations
+- The desktop application is intended for trusted local use. UI roles are not a security boundary against a person who can run code as the same OS user or access that user's database.
+- Do not deploy the Django application until a strong `DJANGO_SECRET_KEY`, deployment hostnames, HTTPS termination, backups, and access controls are configured.
 
-2. **Admin Credentials**: Move to environment variables
-   ```python
-   import os
-   ADMIN_USERNAME = os.getenv('LIV_HOTEL_ADMIN_USERNAME')
-   ADMIN_PASSWORD = os.getenv('LIV_HOTEL_ADMIN_PASSWORD')
-   ```
+The legacy snippets below are illustrative notes, not additional implemented security features or required pending changes. The current controls and deployment limitations are summarized above.
 
-3. **Input Sanitization**: Use parameterized queries (already implemented)
+3. **SQL Queries**: User-provided SQL values are already parameterized in the database operations; no further hardening step is pending.
    ```python
    cursor.execute('SELECT * FROM Login WHERE username=? AND password=?', 
                  (username, password))  # ✓ Safe from SQL injection

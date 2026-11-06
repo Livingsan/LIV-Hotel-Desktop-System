@@ -1,46 +1,84 @@
-# LIV Hotel
+# LIV Hotel: Desktop Hotel Management System
 
-LIV Hotel is a role-based hotel management application built with **Python, Tkinter, and SQLite**. It provides separate desktop workflows for administrators and customers, with a companion **Django web project** for optional browser-based use.
+LIV Hotel is a role-based hotel management application developed using Python, Tkinter, and SQLite. It provides dedicated desktop workflows for administrators and customers, supporting hotel package management, staff administration, reservation handling, and automated billing. An optional Django web application is also included for browser-based access.
 
-## Highlights
+> **Note:** The primary application is a Python desktop application. An optional Django implementation is included in the `web/` directory.
 
-* Secure local administrator configuration through environment variables
-* Customer registration, login, and verified password reset
-* PBKDF2 password hashing for desktop customer accounts
-* System-generated customer, staff, package, and reservation IDs
-* Package, staff, and reservation management for administrators
-* Package browsing and customer-owned reservation management
-* Automatic reservation pricing from the selected package and number of guests
-* Backend ownership enforcement for customer reservations
-* Reservation status management for administrators
-* Customer preferences and CSV reservation exports
+---
 
-## Technology
+## Features
 
-| Area                     | Technology         |
-| ------------------------ | ------------------ |
-| Desktop application      | Python and Tkinter |
-| Local database           | SQLite             |
-| Optional web application | Django             |
-| Password storage         | PBKDF2-HMAC-SHA256 |
+### 🏨 Hotel & Package Management
 
-## Requirements
+- **Package Management:** Create, update, view, and delete hotel packages.
+- **Package Catalog:** Browse and search available hotel packages.
+- **Package Pricing:** Automatically calculate reservation costs based on package prices and guest counts.
+- **Tier Administration:** Manage hotel package offerings and pricing.
 
-* **Python 3.12+** is recommended for the included Django 6 dependency.
-* **Tkinter** must be available to run the desktop interface. It is included with most Windows and macOS Python installations.
-* **pip** for installing Python dependencies.
+### 📅 Reservation Management & Automated Billing
 
-On Debian/Ubuntu Linux, install Tkinter if necessary:
+- **Reservation Management:** Create, view, update, and cancel reservations.
+- **Automated Billing:** Calculate total reservation costs based on the selected package and number of guests.
+- **Reservation Tracking:** Manage reservation statuses through the administrator interface.
+- **Customer Reservations:** Allow customers to manage their own bookings.
+- **CSV Export:** Export reservation information for record-keeping.
+
+### 👥 Staff & Customer Management
+
+- **Staff Administration:** Manage staff records and automatically calculated department salaries.
+- **Customer Registration:** Allow customers to create accounts and securely sign in.
+- **Profile Preferences:** Save language, theme, and notification preferences.
+- **Password Reset:** Require administrator credentials and matching customer account details before resetting a password.
+
+### 🔐 Authentication & Security
+
+- **Role-Based Access:** Separate administrator and customer workflows.
+- **Password Protection:** PBKDF2-HMAC-SHA256 password hashing and an 8-character minimum for new or reset desktop customer passwords.
+- **Secure Administrator Configuration:** Load administrator credentials through environment variables.
+- **Reservation Ownership:** Enforce customer reservation access through backend database queries.
+- **System-Generated IDs:** Automatically generate customer, staff, package, and reservation identifiers.
+
+---
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| **Desktop Application** | Python, Tkinter |
+| **Database** | SQLite |
+| **Optional Web Application** | Django |
+| **Password Security** | PBKDF2-HMAC-SHA256 |
+| **Configuration Management** | Environment Variables |
+| **Data Export** | CSV |
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+For the desktop application, install:
+
+- Python 3.7 or later
+- Tkinter (required for the desktop interface)
+
+**Linux users:** Install Tkinter if it is not already available:
 
 ```bash
 sudo apt install python3-tk
 ```
 
+The optional Django 6 web application requires Python 3.12 or later and the dependencies in `requirements.txt`.
+
+---
+
 ## Quick Start: Desktop Application
 
-### 1. Create a local environment file
+### 1. Configure Environment Variables
 
-Copy the safe template and create a local `.env` file in the project root.
+Create a local `.env` file using the provided `.env.example` template.
 
 **Windows:**
 
@@ -48,155 +86,180 @@ Copy the safe template and create a local `.env` file in the project root.
 copy .env.example .env
 ```
 
-**macOS/Linux:**
+**macOS / Linux:**
 
 ```bash
 cp .env.example .env
 ```
 
-Set your own strong administrator credentials in `.env`:
+Configure your administrator credentials in `.env`:
 
 ```env
 LIV_HOTEL_ADMIN_USERNAME=your_admin_username
-LIV_HOTEL_ADMIN_PASSWORD=use_a_strong_unique_password
+LIV_HOTEL_ADMIN_PASSWORD=your_strong_unique_password
 ```
 
-> **Never commit `.env` to the repository.**
+> **Security Note:** Never commit your actual `.env` file or administrator credentials to GitHub. There are no published default administrator credentials.
 
-### 2. Start the application
+### 2. Start the Application
+
+Run the desktop application:
 
 ```bash
 python main.py
 ```
 
-The local SQLite database is initialized automatically on first startup.
+The local SQLite database is initialized automatically on the first startup.
 
-You can also use:
+Alternatively, use the provided startup scripts:
 
-* **Windows:** `run.bat`
-* **macOS/Linux:** `bash run.sh`
+- **Windows:** `run.bat`
+- **macOS / Linux:** `bash run.sh`
 
-### 3. Sign in
+### 3. Sign In
 
-* Select **Admin** and use the values configured in your `.env` file.
-* Select **Customer** to sign in with an account created through **Register**.
+- **Administrator:** Select Admin and use the credentials configured in `.env`.
+- **Customer:** Select Customer and sign in using an account created through registration.
+- **Password reset:** An administrator must perform the reset and verify the customer account details. Email address knowledge alone does not authorize a reset.
 
-There are no published default credentials.
+---
 
-## Main Workflows
+## Main Application Workflows
 
 ### Administrator
 
 Administrators can:
 
-* Manage packages
-* Manage staff and automatically calculated department salaries
-* View, create, update, delete, and cancel reservations
-* Update reservation status
-
-Package and staff IDs are generated by the system. Select an item from its list before updating or deleting it.
+- Manage hotel packages and pricing.
+- Manage staff records and department salaries.
+- View, create, update, delete, and cancel reservations.
+- Update reservation statuses.
+- Oversee hotel management operations.
 
 ### Customer
 
 Customers can:
 
-* Register and sign in to their own account
-* View and search available packages
-* Create, update, cancel, and export their own reservations
-* Save language, theme, and notification preferences
+- Register and sign in to their accounts.
+- Browse and search available hotel packages.
+- Create, update, and cancel their own reservations.
+- Export their reservation records.
+- Manage language, theme, and notification preferences.
 
-Customers can access only reservations linked to their authenticated account. This is enforced by backend database queries, not only by the interface.
+Customer reservation access is enforced through backend database queries to prevent access to other customers' bookings.
 
-### Reservation Pricing
+### Reservation Pricing & Automated Billing
 
-When creating or updating a reservation:
+The application calculates reservation costs automatically.
 
-1. Select a package.
-2. Enter the number of people.
-3. The application displays the package cost per person and total amount automatically.
+**Booking process:**
 
-The total is calculated as:
+1. Select an available hotel package.
+2. Enter the number of guests.
+3. The application calculates the total reservation amount.
+
+**Billing formula:**
 
 ```text
-Total Amount = Package Cost per Person × Number of People
+Total Amount = Package Cost Per Person × Number of Guests
 ```
 
 The selected package and its booking-time price are saved with the reservation.
 
-## Password Reset
-
-The desktop password reset flow requires both the customer username and the email address registered to that account.
-
-A username alone cannot reset another account's password.
+---
 
 ## Optional Django Web Application
 
-The `web/` directory contains an optional Django implementation.
+The `web/` directory contains an optional Django implementation for browser-based access.
 
-Install dependencies:
+### Installation & Setup
+
+Use Python 3.12 or later for the optional web application. Install its dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Apply migrations:
+Apply database migrations:
 
 ```bash
 python web/manage.py migrate
 ```
 
-Start the development server:
+The settings load the root `.env` file when present. For local development, enable Django debug mode for the current shell, then start the server:
 
-```bash
+**Windows PowerShell:**
+```powershell
+$env:DJANGO_DEBUG = "True"
 python web/manage.py runserver
 ```
 
-For Django administration, configure the administrator account according to the project's Django authentication configuration.
+**macOS / Linux:**
+```bash
+export DJANGO_DEBUG=True
+python web/manage.py runserver
+```
 
-For any deployed Django environment, configure a secure `DJANGO_SECRET_KEY` through environment variables.
+The Django settings load the root `.env` file when present. For production, set a persistent `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=False`, and `DJANGO_ALLOWED_HOSTS` to the deployment hostnames. HTTPS redirects, secure session/CSRF cookies, and HSTS are enabled by default when debug mode is off; serve the app only behind correctly configured HTTPS.
+
+For Django administration, create an administrator using Django's `createsuperuser` command.
 
 ### Django Reservation Security
 
-The Django implementation enforces the same reservation ownership principles:
+The Django implementation includes:
 
-* Customers can view, edit, and cancel only their own reservations.
-* Authorized staff users can manage reservations.
-* Reservation cancellation is POST-only.
-* Django CSRF validation protects the cancellation request.
+- Customer access restricted to their own reservations.
+- Authorized staff access for reservation management.
+- POST-only reservation cancellation.
+- CSRF protection for cancellation requests.
+
+---
 
 ## Project Structure
 
 ```text
-.
-├── main.py                    # Desktop login and customer registration
-├── admin_menu.py              # Administrator dashboard
-├── customer_menu.py           # Customer dashboard
-├── manage_packages.py         # Package management
-├── manage_staff.py            # Staff management
-├── manage_reservations.py     # Desktop reservation management
-├── view_packages.py           # Customer package browser
-├── settings.py                # Customer preferences
-├── db_init.py                 # SQLite schema initialization/migration
-├── db_operations.py           # Database and authentication operations
-├── app_config.py              # Local environment configuration loader
-├── .env.example               # Safe configuration template
-├── requirements.txt           # Python dependencies
-└── web/                       # Optional Django application
+LIV-Hotel/
+│
+├── main.py                         # Desktop login and registration
+├── admin_menu.py                   # Administrator dashboard
+├── customer_menu.py                # Customer dashboard
+├── manage_packages.py              # Hotel package management
+├── manage_staff.py                 # Staff management
+├── manage_reservations.py          # Reservation management
+├── view_packages.py                # Customer package browser
+├── settings.py                     # Customer preferences
+│
+├── db_init.py                      # SQLite initialization and migrations
+├── db_operations.py                # Database and authentication operations
+├── app_config.py                   # Environment configuration loader
+│
+├── web/                            # Optional Django application
+│
+├── .env.example                    # Safe configuration template
+├── requirements.txt                # Python dependencies
+├── run.bat                         # Windows startup script
+├── run.sh                          # macOS/Linux startup script
+└── README.md
 ```
 
-## Security and Privacy
+---
 
-* `.env`, SQLite databases, caches, logs, backups, exports, uploads, and media files are excluded by `.gitignore`.
-* `HotelDB.db` is local application data and must not be committed.
-* Customer passwords are stored using PBKDF2 hashes.
-* Administrator credentials are not stored in source code.
-* Real customer, staff, reservation, or export data should never be added to the public repository.
+## Security & Privacy
 
-Before publishing changes, review the staging list:
+- Local environment files, SQLite databases, caches, logs, backups, exports, uploads, media files, and screenshots are excluded through `.gitignore`.
+- The database is stored in the user's application-data directory with restrictive permissions where supported. Existing project-local `HotelDB.db` files are copied on first launch and left intact as a backup.
+- Customer passwords are stored using PBKDF2 password hashing.
+- Administrator credentials are configured through environment variables rather than hardcoded in source code.
+- Customer reservation ownership is enforced through backend database operations.
+- Real customer, staff, reservation, and export data should never be included in the public repository.
+
+Before publishing changes, review the Git staging list:
 
 ```bash
 git add --dry-run .
 ```
+
+---
 
 ## Verification
 
@@ -206,7 +269,7 @@ Run the Django system checks:
 python web/manage.py check
 ```
 
-Verify that no migrations are pending:
+Check for pending migrations:
 
 ```bash
 python web/manage.py makemigrations --check --dry-run
@@ -218,17 +281,27 @@ Run the reservation authorization tests:
 python web/manage.py test hotel.tests.test_reservation_authorization -v 2
 ```
 
+---
+
 ## Troubleshooting
 
-| Issue                      | Resolution                                                                                                                       |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Issue | Resolution |
+|---|---|
 | Admin login is unavailable | Confirm that `.env` exists in the project root and contains both administrator variables. Restart the application after changes. |
-| Tkinter is unavailable     | Install the platform-specific Tkinter package, then restart Python.                                                              |
-| Database errors            | Ensure the project directory is writable. The local database is created automatically when the desktop application starts.       |
-| Django migration error     | Run `python web/manage.py migrate` from the project root.                                                                        |
+| Tkinter is unavailable | Install the platform-specific Tkinter package and restart Python. |
+| Database errors | Ensure the user application-data directory is writable. The SQLite database is initialized automatically. |
+| Django migration errors | Run `python web/manage.py migrate` from the project root. |
 
-## License
+---
+
+## License & Disclaimer
 
 This repository is published for **portfolio and educational purposes**.
 
-No license is currently granted for redistribution, modification, or commercial use.
+No license is currently granted for redistribution, modification, or commercial use. All rights are reserved by the author.
+
+---
+
+## Author
+
+**LIVINGSAN**

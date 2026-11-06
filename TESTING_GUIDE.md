@@ -182,14 +182,14 @@
 ### TEST SCENARIO 4: Password Reset
 **Steps:**
 1. Click "Reset Password" button
-2. Enter username: testuser
-3. Click OK
-4. Enter new password: newpass123
-5. Click OK
+2. Enter the configured administrator username and password
+3. Enter the registered customer username and email
+4. Enter a new customer password
 
 **Expected Result:**
-- Success message: "Password reset successful!"
-- Can login with testuser/newpass123
+- Incorrect administrator credentials are rejected without changing the account
+- With valid administrator credentials and matching customer details, a success message appears
+- Can log in with the reset customer password
 
 **Status:** ☐ Tested ☐ Passed ☐ Failed
 
@@ -554,11 +554,8 @@
 - [ ] Ubuntu 18.04+
 
 ### Python Versions
-- [x] Python 3.7
-- [x] Python 3.8
-- [x] Python 3.9
-- [x] Python 3.10
-- [x] Python 3.11
+- Desktop application: Python 3.7 or later (validate on each supported platform)
+- Optional Django 6 application: Python 3.12 or later
 
 ### Screen Resolutions
 - [ ] 1024x768

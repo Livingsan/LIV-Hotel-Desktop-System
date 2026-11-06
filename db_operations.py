@@ -3,13 +3,12 @@ import os
 import hashlib
 import hmac
 import secrets
-from app_config import ADMIN_USERNAME, ADMIN_PASSWORD
-
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_NAME = os.path.join(BASE_DIR, "HotelDB.db")
+from app_config import ADMIN_USERNAME, ADMIN_PASSWORD, get_database_path
 
 class DatabaseOperations:
     """Database operations for Hotel Management System"""
+
+    MIN_CUSTOMER_PASSWORD_LENGTH = 8
     
     SALARY_BY_DEPARTMENT = {
         'maintenance': 45000,
@@ -21,7 +20,11 @@ class DatabaseOperations:
     @staticmethod
     def get_connection():
         """Get database connection"""
-        return sqlite3.connect(DB_NAME)
+        database_path = get_database_path()
+        connection = sqlite3.connect(database_path)
+        if os.name != 'nt':
+            os.chmod(database_path, 0o600)
+        return connection
 
     @staticmethod
     def _hash_password(password, salt=None):
@@ -80,6 +83,8 @@ class DatabaseOperations:
     @staticmethod
     def register_customer(username, email, password):
         """Register a new customer"""
+        if len(password) < DatabaseOperations.MIN_CUSTOMER_PASSWORD_LENGTH:
+            return False, "Password must be at least 8 characters long."
         conn = DatabaseOperations.get_connection()
         cursor = conn.cursor()
         
@@ -101,8 +106,12 @@ class DatabaseOperations:
             return False, f"Error: {e}"
     
     @staticmethod
-    def reset_password(username, email, new_password):
-        """Reset a password only after matching the account's registered email."""
+    def reset_password(admin_username, admin_password, username, email, new_password):
+        """Reset a password only after administrator authentication and account matching."""
+        if not DatabaseOperations.admin_login(admin_username, admin_password):
+            return False, "Administrator authentication failed."
+        if len(new_password) < DatabaseOperations.MIN_CUSTOMER_PASSWORD_LENGTH:
+            return False, "Password must be at least 8 characters long."
         conn = DatabaseOperations.get_connection()
         cursor = conn.cursor()
         

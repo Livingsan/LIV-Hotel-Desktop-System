@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from .models import Reservation, UserSettings
 
@@ -27,17 +28,16 @@ class RegistrationForm(forms.Form):
         password2 = cleaned_data.get('password2')
         if password1 and password2 and password1 != password2:
             raise ValidationError('Passwords do not match.')
-        if password1 and len(password1) < 4:
-            raise ValidationError('Password must be at least 4 characters long.')
+        if password1:
+            validate_password(password1)
         return cleaned_data
 
 
 class ReservationForm(forms.ModelForm):
     class Meta:
         model = Reservation
-        fields = ['id', 'full_name', 'email', 'mobile', 'reservation_date', 'no_of_pax']
+        fields = ['full_name', 'email', 'mobile', 'reservation_date', 'no_of_pax']
         widgets = {
-            'id': forms.TextInput(attrs={'class': 'form-control'}),
             'full_name': forms.TextInput(attrs={'class': 'form-control'}),
             'email': forms.EmailInput(attrs={'class': 'form-control'}),
             'mobile': forms.TextInput(attrs={'class': 'form-control'}),

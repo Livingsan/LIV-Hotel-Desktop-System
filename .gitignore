@@ -14,11 +14,17 @@ __pycache__/
 
 # Databases (SQLite)
 *.db
+*.db-*
+*.sqlite
 *.sqlite3
+*.sqlite-*
+*.sqlite3-*
 HotelDB.db
 *.db-journal
 *.db-wal
 *.db-shm
+*.bak
+*.backup
 
 # User uploads, exports, backups, logs, and generated reports
 uploads/
@@ -30,6 +36,20 @@ staff_photos/
 staff_docs/
 media/
 web/media/
+
+# Screenshots may contain personal or production data
+screenshots/
+
+# Test, build, and editor artifacts
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.tmp
+*.temp
+*.orig
+*.rej
 
 # Django specific
 local_settings.py

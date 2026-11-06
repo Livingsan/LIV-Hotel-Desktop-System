@@ -8,6 +8,23 @@ from db_operations import DatabaseOperations
 from app_config import APP_NAME
 
 
+def spreadsheet_safe_value(value):
+    """Keep formula-like untrusted text literal when opened in spreadsheet software."""
+    if not isinstance(value, str):
+        return value
+    first_content = next(
+        (
+            character for character in value
+            if not character.isspace() and ord(character) >= 0x20
+            and ord(character) != 0x7f and character != "\ufeff"
+        ),
+        "",
+    )
+    if first_content in ("=", "+", "-", "@"):
+        return "'" + value
+    return value
+
+
 class ManageReservationsWindow(tk.Toplevel):
     """Reservation screen; customers are limited to their own records."""
 
@@ -215,7 +232,7 @@ class ManageReservationsWindow(tk.Toplevel):
             with open(path, "w", newline="") as output:
                 writer = csv.writer(output)
                 writer.writerow(("Reservation ID", "Customer", "Full Name", "Email", "Mobile", "Date", "Package ID", "Package", "Cost Per Person", "People", "Total", "Status"))
-                writer.writerow(reservation[:12])
+                writer.writerow(spreadsheet_safe_value(value) for value in reservation[:12])
             messagebox.showinfo("Download complete", "Reservation saved successfully.", parent=self)
 
     def go_back(self):

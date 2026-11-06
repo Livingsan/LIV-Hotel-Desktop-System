@@ -2,9 +2,7 @@ import sqlite3
 import os
 import hashlib
 import secrets
-
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_NAME = os.path.join(BASE_DIR, "HotelDB.db")
+from app_config import get_database_path
 
 
 def _ensure_column(cursor, table_name, column_name, column_definition):
@@ -62,6 +60,7 @@ def initialize_database():
     """Initialize the database with all required tables"""
     
     # Create connection
+    DB_NAME = get_database_path()
     conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
     
@@ -190,6 +189,8 @@ def initialize_database():
         print(f"Error inserting package data: {e}")
     
     conn.close()
+    if os.name != 'nt':
+        os.chmod(DB_NAME, 0o600)
     print("Database initialized successfully!")
 
 if __name__ == "__main__":
